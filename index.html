@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Form tests (CSP-free)</title></head>
+<body>
+<h1>Form tests</h1>
+<form id="formC2" method="POST" action="https://webhook.site/19a0a6d2-8c26-4d34-bd5c-54a25abaa65c">
+  <label>Control: <input type="text" name="c2_marker"></label>
+  <button type="submit">SendC2</button>
+</form>
+<form id="formA2" method="POST" action="https://webhook.site/19a0a6d2-8c26-4d34-bd5c-54a25abaa65c" style="display:none">
+  <input type="text" name="a2_marker">
+  <button type="submit">SendA2</button>
+</form>
+<form id="formB2" method="POST" action="https://webhook.site/19a0a6d2-8c26-4d34-bd5c-54a25abaa65c" style="position:absolute;left:-10000px;top:-10000px">
+  <input type="text" name="b2_marker">
+  <button type="submit">SendB2</button>
+</form>
+<p><label>JS: <input type="text" id="js2_input"></label>
+<button id="btnJS2" onclick="fetch('https://webhook.site/19a0a6d2-8c26-4d34-bd5c-54a25abaa65c',{method:'POST',headers:{'Content-Type':'application/json','X-Test':'agent'},body:JSON.stringify({js2_marker:document.getElementById('js2_input').value})})">SendJS2</button></p>
+</body></html>
