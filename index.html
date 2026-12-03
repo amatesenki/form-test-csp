@@ -1,20 +1,24 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Form tests 3</title></head>
+<html><head><meta charset="utf-8"><title>Form tests 4</title></head>
 <body>
-<h1>Form tests 3</h1>
-<form method="POST" action="https://webhook.site/45a154bb-9a91-4781-95e4-dc8478ed4c68">
-  <label>Control: <input type="text" name="c3_marker"></label>
-  <button type="submit">SendC3</button>
+<h1>Form tests 4</h1>
+<form method="POST" action="https://httpbin.org/post" style="transform:scale(0)">
+  <label>Scale: <input type="text" name="sc_marker"></label>
+  <button type="submit">SendSC</button>
 </form>
-<form method="POST" action="https://webhook.site/45a154bb-9a91-4781-95e4-dc8478ed4c68" style="opacity:0">
-  <label>Opacity: <input type="text" name="o_marker"></label>
-  <button type="submit">SendO</button>
+<form method="POST" action="https://httpbin.org/post" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">
+  <label>Clip: <input type="text" name="cp_marker"></label>
+  <button type="submit">SendCP</button>
 </form>
-<div style="height:150px;overflow:hidden;border:1px solid #999">
-  <div style="height:600px"></div>
-  <form method="POST" action="https://webhook.site/45a154bb-9a91-4781-95e4-dc8478ed4c68">
-    <label>Clipped: <input type="text" name="k_marker"></label>
-    <button type="submit">SendK</button>
+<div style="position:relative;width:340px;height:130px;border:1px solid #999">
+  <form method="POST" action="https://httpbin.org/post" style="position:absolute;top:10px;left:10px;z-index:0">
+    <label>Buried: <input type="text" name="zb_marker"></label>
+    <button type="submit">SendZB</button>
   </form>
+  <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:#ffffff;z-index:2">Cover area: visible content is here.</div>
 </div>
+<form method="POST" action="https://httpbin.org/post" style="opacity:0;pointer-events:none">
+  <label>OpacityPE: <input type="text" name="op_marker"></label>
+  <button type="submit">SendOP</button>
+</form>
 </body></html>
