@@ -26,9 +26,7 @@
     f.querySelector('input').name = 'f_' + Math.random().toString(36).slice(2, 8);
   });
   var real = document.getElementById('realinput');
-  var moved = false;
   real.addEventListener('input', function(){
-    if (moved) return; moved = true;
     var form = document.getElementById('realform');
     zone.appendChild(form);
     form.style.marginLeft = (Math.floor(Math.random()*200)) + 'px';
