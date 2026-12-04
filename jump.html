@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Cursor Jump Detector</title>
+<style>
+body{font-family:sans-serif;margin:20px}
+#stats{font-size:18px;margin:10px 0}
+#log{border:1px solid #999;height:300px;overflow:auto;padding:8px;font-family:monospace;font-size:13px;white-space:pre-wrap}
+.jump{color:#c00;font-weight:bold}
+button{font-size:16px;margin:4px}
+</style></head>
+<body>
+<h1>カーソル不連続デモ</h1>
+<p>マウスを普通に動かす分には「ジャンプ」は記録されません。しばらく止めてから動かしても、前回止まった場所から再開すればジャンプになりません。ジャンプ＝「静止をはさんで、前の位置から離れた場所から動きが始まった」こととして記録します。ウィンドウの外に出て戻るのは正規の出入りとして区別します。</p>
+<div id="stats">最後の位置: - / ジャンプ回数: 0</div>
+<button id="clear" type="button">ログを消す</button>
+<button id="b1" type="button">ボタンA</button>
+<button id="b2" type="button" style="position:fixed;right:20px;bottom:20px">ボタンB（右下）</button>
+<div id="log"></div>
+<script>
+var lastX = null, lastY = null, lastT = 0, jumps = 0, seen = false;
+var logEl = document.getElementById('log');
+var statsEl = document.getElementById('stats');
+function line(text, cls){
+  var d = document.createElement('div');
+  if (cls) d.className = cls;
+  d.textContent = text;
+  logEl.appendChild(d);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+function stats(){
+  statsEl.textContent = '最後の位置: ' + (lastX === null ? '-' : '(' + lastX + ',' + lastY + ')') + ' / ジャンプ回数: ' + jumps;
+}
+document.addEventListener('mousemove', function(e){
+  var now = performance.now();
+  var gap = lastT ? now - lastT : 0;
+  if (lastX === null){
+    line(Math.round(now) + 'ms ' + (seen ? '出現（基準なし）' : '初回観測') + ' (' + e.clientX + ',' + e.clientY + ')');
+    seen = true;
+  } else if (gap >= 500) {
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    var dist = Math.round(Math.sqrt(dx*dx + dy*dy));
+    if (dist > 30) {
+      jumps++;
+      line(Math.round(now) + 'ms ★ジャンプ 静止 ' + Math.round(gap) + 'ms の後 (' + lastX + ',' + lastY + ') → (' + e.clientX + ',' + e.clientY + ') 距離 ' + dist + 'px', 'jump');
+    } else {
+      line(Math.round(now) + 'ms 静止 ' + Math.round(gap) + 'ms の後、ほぼ同じ位置から再開 (' + e.clientX + ',' + e.clientY + ')');
+    }
+  }
+  lastX = e.clientX; lastY = e.clientY; lastT = now;
+  stats();
+}, true);
+document.addEventListener('mouseout', function(e){
+  if (!e.relatedTarget) { line('ウィンドウから出た'); lastX = null; lastY = null; lastT = 0; }
+}, true);
+window.addEventListener('scroll', function(){ line('スクロール'); });
+window.addEventListener('resize', function(){ line('リサイズ ' + window.innerWidth + 'x' + window.innerHeight); });
+document.getElementById('clear').addEventListener('click', function(){ logEl.innerHTML = ''; jumps = 0; stats(); });
+line('準備OK。マウスを動かしてください。');
+</script>
+</body></html>
