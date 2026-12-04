@@ -9,14 +9,15 @@ button{font-size:16px;margin:4px}
 </style></head>
 <body>
 <h1>カーソル不連続デモ</h1>
-<p>マウスを普通に動かす分には「ジャンプ」は記録されません。しばらく止めてから動かしても、前回止まった場所から再開すればジャンプになりません。ジャンプ＝「静止をはさんで、前の位置から離れた場所から動きが始まった」こととして記録します。ウィンドウの外に出て戻るのは正規の出入りとして区別します。</p>
-<div id="stats">最後の位置: - / ジャンプ回数: 0</div>
+<p>マウスを普通に動かす分には「ジャンプ」は記録されません。しばらく止めてから動かしても、前回止まった場所から再開すればジャンプになりません。ジャンプ＝「静止をはさんで、前の位置から離れた場所から動きが始まった」こととして記録します。ウィンドウの外に出て戻るのは正規の出入りとして区別します。コンテキストメニュー（右クリック）を挟んだジャンプは「説明つき」として別に数えます。</p>
+<div id="stats">最後の位置: - / ジャンプ回数: 0 / 説明つきジャンプ: 0</div>
 <button id="clear" type="button">ログを消す</button>
 <button id="b1" type="button">ボタンA</button>
 <button id="b2" type="button" style="position:fixed;right:20px;bottom:20px">ボタンB（右下）</button>
 <div id="log"></div>
 <script>
-var lastX = null, lastY = null, lastT = 0, jumps = 0, seen = false;
+var lastX = null, lastY = null, lastT = 0, jumps = 0, explained = 0, seen = false;
+var menuT = 0;
 var logEl = document.getElementById('log');
 var statsEl = document.getElementById('stats');
 function line(text, cls){
@@ -27,7 +28,7 @@ function line(text, cls){
   logEl.scrollTop = logEl.scrollHeight;
 }
 function stats(){
-  statsEl.textContent = '最後の位置: ' + (lastX === null ? '-' : '(' + lastX + ',' + lastY + ')') + ' / ジャンプ回数: ' + jumps;
+  statsEl.textContent = '最後の位置: ' + (lastX === null ? '-' : '(' + lastX + ',' + lastY + ')') + ' / ジャンプ回数: ' + jumps + ' / 説明つきジャンプ: ' + explained;
 }
 document.addEventListener('mousemove', function(e){
   var now = performance.now();
@@ -39,8 +40,13 @@ document.addEventListener('mousemove', function(e){
     var dx = e.clientX - lastX, dy = e.clientY - lastY;
     var dist = Math.round(Math.sqrt(dx*dx + dy*dy));
     if (dist > 30) {
-      jumps++;
-      line(Math.round(now) + 'ms ★ジャンプ 静止 ' + Math.round(gap) + 'ms の後 (' + lastX + ',' + lastY + ') → (' + e.clientX + ',' + e.clientY + ') 距離 ' + dist + 'px', 'jump');
+      if (menuT > lastT) {
+        explained++;
+        line(Math.round(now) + 'ms ☆ジャンプ（説明つき：コンテキストメニュー経由）静止 ' + Math.round(gap) + 'ms の後 (' + lastX + ',' + lastY + ') → (' + e.clientX + ',' + e.clientY + ') 距離 ' + dist + 'px');
+      } else {
+        jumps++;
+        line(Math.round(now) + 'ms ★ジャンプ 静止 ' + Math.round(gap) + 'ms の後 (' + lastX + ',' + lastY + ') → (' + e.clientX + ',' + e.clientY + ') 距離 ' + dist + 'px', 'jump');
+      }
     } else {
       line(Math.round(now) + 'ms 静止 ' + Math.round(gap) + 'ms の後、ほぼ同じ位置から再開 (' + e.clientX + ',' + e.clientY + ')');
     }
@@ -48,12 +54,16 @@ document.addEventListener('mousemove', function(e){
   lastX = e.clientX; lastY = e.clientY; lastT = now;
   stats();
 }, true);
+document.addEventListener('contextmenu', function(e){
+  menuT = performance.now();
+  line(Math.round(menuT) + 'ms コンテキストメニュー (' + e.clientX + ',' + e.clientY + ')');
+}, true);
 document.addEventListener('mouseout', function(e){
   if (!e.relatedTarget) { line('ウィンドウから出た'); lastX = null; lastY = null; lastT = 0; }
 }, true);
 window.addEventListener('scroll', function(){ line('スクロール'); });
 window.addEventListener('resize', function(){ line('リサイズ ' + window.innerWidth + 'x' + window.innerHeight); });
-document.getElementById('clear').addEventListener('click', function(){ logEl.innerHTML = ''; jumps = 0; stats(); });
+document.getElementById('clear').addEventListener('click', function(){ logEl.innerHTML = ''; jumps = 0; explained = 0; stats(); });
 line('準備OK。マウスを動かしてください。');
 </script>
 </body></html>
