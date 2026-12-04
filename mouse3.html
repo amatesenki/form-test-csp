@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Mouse probe 3</title></head>
+<body>
+<h1>Mouse probe 3</h1>
+<button id="btnP" type="button" style="position:fixed;left:8px;top:60px">ParkHere</button>
+<button id="btnK" type="button" style="position:fixed;right:8px;top:60px">KeyTarget</button>
+<pre id="log"></pre>
+<script>
+var log = [];
+function rec(s){
+  if (log.length >= 120) return;
+  log.push(Math.round(performance.now()) + 'ms ' + s);
+  document.getElementById('log').textContent = log.join('\n');
+}
+['mousemove','pointermove'].forEach(function(t){
+  document.addEventListener(t, function(e){ rec(t + ' x=' + e.clientX + ' y=' + e.clientY); }, true);
+});
+['btnP','btnK'].forEach(function(id){
+  var el = document.getElementById(id);
+  ['mouseover','mouseout','mousedown','mouseup','click','focus','blur'].forEach(function(t){
+    el.addEventListener(t, function(e){ rec(id + ' ' + t + (typeof e.clientX === 'number' ? ' x=' + e.clientX + ' y=' + e.clientY : '')); });
+  });
+});
+</script>
+</body></html>
