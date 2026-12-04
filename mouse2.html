@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Mouse probe 2</title></head>
+<body>
+<h1>Mouse probe 2</h1>
+<button id="btnTL" type="button" style="position:fixed;left:8px;top:8px">TL</button>
+<button id="btnC" type="button" style="position:fixed;left:50%;top:50%">Center</button>
+<button id="btnBR" type="button" style="position:fixed;right:8px;bottom:8px">BR</button>
+<label>Field: <input type="text" id="fld" style="margin-top:200px"></label>
+<pre id="log"></pre>
+<script>
+var log = [];
+function rec(s){
+  if (log.length >= 300) return;
+  log.push(Math.round(performance.now()) + 'ms ' + s);
+  document.getElementById('log').textContent = log.join('\n');
+}
+rec('VIEWPORT ' + window.innerWidth + 'x' + window.innerHeight);
+['mousemove','pointermove'].forEach(function(t){
+  document.addEventListener(t, function(e){ rec(t + ' x=' + e.clientX + ' y=' + e.clientY); }, true);
+});
+['btnTL','btnC','btnBR'].forEach(function(id){
+  ['mouseover','mousedown','mouseup','click'].forEach(function(t){
+    document.getElementById(id).addEventListener(t, function(e){ rec(id + ' ' + t + ' x=' + e.clientX + ' y=' + e.clientY); });
+  });
+});
+document.getElementById('fld').addEventListener('input', function(e){ rec('FIELD value=' + JSON.stringify(e.target.value)); });
+</script>
+</body></html>
