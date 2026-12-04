@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Bot Detection Battery</title>
+<style>
+body{font-family:sans-serif;margin:20px}
+table{border-collapse:collapse}
+td,th{border:1px solid #999;padding:4px 8px;font-size:13px;max-width:520px;word-break:break-all}
+.bad{color:#c00;font-weight:bold}
+.ok{color:#080}
+</style></head>
+<body>
+<h1>Bot検出バッテリ</h1>
+<div id="meta"></div>
+<table id="t"><tr><th>項目</th><th>値</th><th>判定</th></tr></table>
+<script>
+var table = document.getElementById('t');
+function row(name, value, verdict){
+  var tr = document.createElement('tr');
+  var c1 = document.createElement('td'); c1.textContent = name;
+  var c2 = document.createElement('td'); c2.textContent = String(value);
+  var c3 = document.createElement('td'); c3.textContent = verdict;
+  if (verdict.indexOf('怪しい') === 0) c3.className = 'bad';
+  if (verdict.indexOf('正常') === 0) c3.className = 'ok';
+  tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3);
+  table.appendChild(tr);
+}
+function safe(name, fn){ try { fn(); } catch(e) { row(name, 'ERROR: ' + e.message, '判定保留'); } }
+document.getElementById('meta').textContent = 'viewport: ' + window.innerWidth + 'x' + window.innerHeight + ' / 読み込み時刻: ' + new Date().toString();
+safe('UserAgent', function(){
+  var ua = navigator.userAgent;
+  row('UserAgent', ua, /HeadlessChrome/.test(ua) ? '怪しい (HeadlessChrome)' : '正常っぽい');
+});
+safe('WebDriver', function(){
+  var v = navigator.webdriver;
+  row('WebDriver (navigator.webdriver)', v, v === true ? '怪しい (true)' : (v === false ? '正常 (false)' : '怪しい寄り (' + v + ')'));
+});
+safe('WebDriver own property', function(){
+  var own = Object.prototype.hasOwnProperty.call(navigator, 'webdriver');
+  row('webdriver が navigator 自身のプロパティか', own, own ? '怪しい (改変の疑い)' : '正常 (プロトタイプ側)');
+});
+safe('window.chrome', function(){
+  var has = typeof window.chrome === 'object' && window.chrome !== null;
+  var keys = has ? Object.keys(window.chrome).join(',') : '-';
+  row('window.chrome の存在とキー', has + ' / keys: ' + keys, has ? '正常っぽい' : '怪しい (存在しない)');
+});
+safe('Plugins', function(){
+  var names = [];
+  for (var i = 0; i < navigator.plugins.length; i++) names.push(navigator.plugins[i].name);
+  row('navigator.plugins', 'length=' + navigator.plugins.length + ' / ' + names.join(' | '), navigator.plugins.length === 0 ? '怪しい (0件)' : '正常っぽい');
+});
+safe('Languages', function(){
+  var l = navigator.languages;
+  row('navigator.languages', JSON.stringify(l), (!l || l.length === 0) ? '怪しい (空)' : '正常っぽい');
+});
+safe('Permissions', function(){
+  var np = (typeof Notification !== 'undefined') ? Notification.permission : 'N/A';
+  if (!navigator.permissions) { row('Permissions (通知)', 'permissions APIなし / Notification.permission=' + np, '判定保留'); return; }
+  navigator.permissions.query({name: 'notifications'}).then(function(st){
+    var map = {prompt: 'default', granted: 'granted', denied: 'denied'};
+    var consistent = map[st.state] === np;
+    row('Permissions (通知) Notification.permission=' + np + ' / query=' + st.state, np + ' vs ' + st.state, consistent ? '正常 (一致)' : '怪しい (矛盾)');
+  }).catch(function(e){ row('Permissions (通知)', 'ERROR: ' + e.message, '判定保留'); });
+});
+safe('WebGL', function(){
+  var cv = document.createElement('canvas');
+  var gl = cv.getContext('webgl') || cv.getContext('experimental-webgl');
+  if (!gl) { row('WebGL', 'コンテキスト取得不可', '怪しい寄り'); return; }
+  var ext = gl.getExtension('WEBGL_debug_renderer_info');
+  var vendor = ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+  var renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  row('WebGL Vendor', vendor, '参考');
+  row('WebGL Renderer', renderer, /SwiftShader|Mesa|llvmpipe|Software|OffScreen/i.test(String(renderer)) ? '怪しい (ソフトウェア描画)' : '正常っぽい');
+});
+safe('Window寸法', function(){
+  row('outer / inner', 'outer ' + window.outerWidth + 'x' + window.outerHeight + ' / inner ' + window.innerWidth + 'x' + window.innerHeight,
+    (window.outerWidth === 0 || window.outerHeight === 0) ? '怪しい (outer=0)' : '正常っぽい');
+});
+safe('Screen', function(){
+  row('screen', screen.width + 'x' + screen.height + ' avail ' + screen.availWidth + 'x' + screen.availHeight + ' colorDepth ' + screen.colorDepth + ' dpr ' + window.devicePixelRatio, '参考');
+});
+safe('Hardware', function(){
+  row('hardwareConcurrency / deviceMemory', navigator.hardwareConcurrency + ' / ' + navigator.deviceMemory, '参考');
+});
+safe('自動化の痕跡', function(){
+  var found = [];
+  var pats = ['cdc_', '_phantom', '__nightmare', '__pwInitScripts', 'domAutomation', '__webdriver', '_selenium', '__fxdriver', 'webdriver'];
+  var keys = [];
+  try { keys = keys.concat(Object.keys(window)); } catch(e) {}
+  try { keys = keys.concat(Object.keys(document)); } catch(e) {}
+  for (var i = 0; i < keys.length; i++) for (var j = 0; j < pats.length; j++) if (keys[i].indexOf(pats[j]) >= 0 && keys[i] !== 'webdriver') found.push(keys[i]);
+  row('自動化フレームワークの痕跡 (window/document のキー走査)', found.length ? found.join(', ') : 'なし', found.length ? '怪しい' : '正常っぽい');
+});
+safe('Canvas', function(){
+  var cv = document.createElement('canvas'); cv.width = 220; cv.height = 40;
+  var cx = cv.getContext('2d');
+  cx.textBaseline = 'top'; cx.font = '14px Arial'; cx.fillStyle = '#f60'; cx.fillRect(0, 0, 100, 20);
+  cx.fillStyle = '#069'; cx.fillText('bot-probe-123', 2, 15);
+  var url = cv.toDataURL();
+  var h = 0; for (var i = 0; i < url.length; i++) { h = ((h << 5) - h + url.charCodeAt(i)) | 0; }
+  row('Canvas ハッシュ (簡易)', 'len=' + url.length + ' hash=' + h, '参考 (比較対象なし)');
+});
+safe('AudioContext', function(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { row('AudioContext', 'なし', '怪しい寄り'); return; }
+  var ac = new AC();
+  row('AudioContext', 'sampleRate=' + ac.sampleRate + ' state=' + ac.state, '参考');
+});
+safe('MediaDevices', function(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { row('MediaDevices', 'APIなし', '判定保留'); return; }
+  navigator.mediaDevices.enumerateDevices().then(function(ds){
+    var kinds = ds.map(function(d){ return d.kind; }).join(',');
+    row('MediaDevices 件数と種別', ds.length + ' / ' + kinds, '参考');
+  }).catch(function(e){ row('MediaDevices', 'ERROR: ' + e.message, '判定保留'); });
+});
+safe('音声合成', function(){
+  if (!('speechSynthesis' in window)) { row('speechSynthesis voices', 'APIなし', '判定保留'); return; }
+  setTimeout(function(){
+    var vs = speechSynthesis.getVoices();
+    row('speechSynthesis voices', 'count=' + vs.length, vs.length === 0 ? '怪しい寄り (0件)' : '参考');
+  }, 1500);
+});
+safe('Focus / Visibility', function(){
+  row('document.hasFocus / visibilityState', document.hasFocus() + ' / ' + document.visibilityState, '参考');
+});
+safe('UA Client Hints', function(){
+  if (!navigator.userAgentData) { row('userAgentData', 'なし', '判定保留'); return; }
+  row('userAgentData brands', JSON.stringify(navigator.userAgentData.brands) + ' platform=' + navigator.userAgentData.platform + ' mobile=' + navigator.userAgentData.mobile, '参考');
+  navigator.userAgentData.getHighEntropyValues(['platform', 'platformVersion', 'architecture', 'uaFullVersion']).then(function(v){
+    row('userAgentData 高エントロピー', JSON.stringify(v), '参考');
+  }).catch(function(e){});
+});
+safe('Timezone', function(){
+  row('Intl timezone', Intl.DateTimeFormat().resolvedOptions().timeZone, '参考');
+});
+</script>
+</body></html>
