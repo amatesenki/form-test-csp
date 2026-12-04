@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Mouse probe</title></head>
+<body>
+<h1>Mouse probe</h1>
+<button id="btnA" type="button">ButtonA</button>
+<button id="btnB" type="button">ButtonB</button>
+<pre id="log"></pre>
+<script>
+var log = [];
+function rec(s){
+  if (log.length >= 80) return;
+  log.push(Math.round(performance.now()) + 'ms ' + s);
+  document.getElementById('log').textContent = log.join('\n');
+}
+['mousemove','pointermove'].forEach(function(t){
+  document.addEventListener(t, function(e){ rec(t + ' x=' + e.clientX + ' y=' + e.clientY); }, true);
+});
+['mouseover','mouseenter','mousedown','mouseup','click','mouseout','pointerdown','pointerup'].forEach(function(t){
+  document.getElementById('btnA').addEventListener(t, function(e){ rec('A ' + t + ' x=' + e.clientX + ' y=' + e.clientY); });
+});
+</script>
+</body></html>
