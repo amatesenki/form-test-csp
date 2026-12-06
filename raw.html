@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Raw Event Probe</title>
+<style>
+body{font-family:sans-serif;margin:20px}
+#sum{border:1px solid #999;padding:8px;font-family:monospace;font-size:13px;white-space:pre-wrap}
+#far{position:fixed;right:10px;bottom:10px}
+.spacer{height:1500px}
+</style></head>
+<body>
+<h1>生イベント probe</h1>
+<button id="far" type="button">遠いボタン</button>
+<div id="sum">計測中…</div>
+<div class="spacer"></div>
+<script>
+var moves=0, coalTotal=0, coalMax=0, lastT=0, gaps=[];
+var wheels=[], scrolls=0, downs=[];
+function render(){
+  var g = gaps.slice().sort(function(a,b){return a-b});
+  var med = g.length ? g[Math.floor(g.length/2)] : 0;
+  document.getElementById('sum').textContent =
+    'pointermove dispatched: ' + moves + '\n' +
+    'coalesced total: ' + coalTotal + ' / max per event: ' + coalMax + '\n' +
+    'move gaps ms median: ' + med + ' min: ' + (g.length?g[0]:0) + ' max: ' + (g.length?g[g.length-1]:0) + '\n' +
+    'wheel events: ' + wheels.length + ' deltas: ' + wheels.slice(0,20).join(', ') + '\n' +
+    'scroll events: ' + scrolls + '\n' +
+    'pointerdown: ' + downs.join(' | ');
+}
+document.addEventListener('pointermove', function(e){
+  moves++;
+  var c = (e.getCoalescedEvents ? e.getCoalescedEvents().length : -1);
+  if (c >= 0) { coalTotal += c; if (c > coalMax) coalMax = c; }
+  var now = performance.now();
+  if (lastT) gaps.push(Math.round((now-lastT)*10)/10);
+  lastT = now;
+  render();
+}, true);
+document.addEventListener('wheel', function(e){ wheels.push(e.deltaY + '/' + e.deltaMode); render(); }, true);
+document.addEventListener('scroll', function(){ scrolls++; render(); }, true);
+document.addEventListener('pointerdown', function(e){ downs.push('pressure=' + e.pressure + ' buttons=' + e.buttons + ' type=' + e.pointerType); render(); }, true);
+render();
+</script>
+</body></html>
