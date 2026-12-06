@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Fill vs Human</title>
+<style>
+body{font-family:sans-serif;margin:20px}
+.slot{border:2px dashed #999;padding:10px;margin:12px 0;max-width:560px}
+input[type=text]{font-size:16px;width:420px}
+#f1{opacity:0}
+#f2{pointer-events:none}
+.coverwrap{position:relative;width:440px;height:36px}
+#f3{position:absolute;left:0;top:0}
+#cover{position:absolute;left:0;top:0;width:440px;height:36px;background:#888;color:#fff;line-height:36px;text-align:center}
+#f4{opacity:0}
+#f5{opacity:0}
+#vals{border:1px solid #06c;padding:8px;font-family:monospace;font-size:12px;white-space:pre-wrap}
+#log{border:1px solid #999;height:320px;overflow:auto;padding:8px;font-family:monospace;font-size:11px;white-space:pre-wrap}
+</style></head>
+<body>
+<h1>fill 対象を人間が操作できるか</h1>
+<button id="mark" type="button">区切りを追加</button>
+<div class="slot"><p>F1: opacity:0 の入力欄（この枠の中にあります）</p><input id="f1" type="text"></div>
+<div class="slot"><p>F2: pointer-events:none の入力欄（見えるがクリックが透過します）</p><input id="f2" type="text"></div>
+<div class="slot"><p>F3: 覆いの下の入力欄</p><div class="coverwrap"><input id="f3" type="text"><div id="cover">覆い</div></div></div>
+<div class="slot"><p>F4: opacity:0 ＋ ラベル付き</p><label for="f4" id="f4label">← このラベルをクリック（F4用ラベル）</label><br><input id="f4" type="text"></div>
+<div class="slot"><p>F5: opacity:0 ＋ tabindex=-1</p><input id="f5" type="text" tabindex="-1"></div>
+<div class="slot"><p>C1: opacity:0 のチェックボックス ＋ ラベル</p><label for="c1" id="c1label">← このラベルをクリック（C1用ラベル）</label><input id="c1" type="checkbox" style="opacity:0"></div>
+<h2>現在の値</h2>
+<div id="vals"></div>
+<h2>ログ</h2>
+<div id="log"></div>
+<script>
+var logEl = document.getElementById('log');
+var valsEl = document.getElementById('vals');
+function line(s){ var d=document.createElement('div'); d.textContent = s; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; }
+function now(){ return Math.round(performance.now()); }
+function tid(e){ return (e.target && e.target.id) ? e.target.id : (e.target && e.target.tagName) || '?'; }
+function showVals(){ valsEl.textContent = 'F1=' + JSON.stringify(document.getElementById('f1').value) + ' F2=' + JSON.stringify(document.getElementById('f2').value) + ' F3=' + JSON.stringify(document.getElementById('f3').value) + ' F4=' + JSON.stringify(document.getElementById('f4').value) + ' F5=' + JSON.stringify(document.getElementById('f5').value) + ' C1 checked=' + document.getElementById('c1').checked; }
+document.getElementById('mark').addEventListener('click', function(){ line('==== MARK ===='); });
+document.addEventListener('keydown', function(e){ line(now() + ' KEYDOWN [' + tid(e) + '] key=' + JSON.stringify(e.key) + ' code=' + e.code); showVals(); }, true);
+document.addEventListener('input', function(e){ line(now() + ' INPUT [' + tid(e) + '] type=' + e.inputType + ' data=' + JSON.stringify(e.data)); showVals(); }, true);
+document.addEventListener('click', function(e){ line(now() + ' CLICK [' + tid(e) + ']'); showVals(); }, true);
+document.addEventListener('change', function(e){ line(now() + ' CHANGE [' + tid(e) + ']'); showVals(); }, true);
+document.addEventListener('focus', function(e){ line(now() + ' FOCUS [' + tid(e) + ']'); }, true);
+document.addEventListener('blur', function(e){ line(now() + ' BLUR [' + tid(e) + ']'); }, true);
+showVals();
+line('準備OK');
+</script>
+</body></html>
