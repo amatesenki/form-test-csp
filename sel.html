@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Selection Scope</title>
+<style>#status{position:sticky;top:0;background:#ffe;border:1px solid #999;padding:4px}</style>
+</head>
+<body>
+<h1>Selection Scope</h1>
+<div id="status">SELEN=0 START= END=</div>
+<p id="pa">SEL-A-BEGIN the quick brown fox jumps over the lazy dog SEL-A-END</p>
+<div id="filler"></div>
+<p id="pb">SEL-B-BEGIN pack my box with five dozen liquor jugs SEL-B-END</p>
+<script>
+var f=document.getElementById('filler');
+for(var i=0;i<60;i++){var p=document.createElement('p');p.textContent='Filler paragraph '+i+' - lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.';f.appendChild(p);}
+function upd(){var s=window.getSelection();var t=s?s.toString():'';document.getElementById('status').textContent='SELEN='+t.length+' START='+t.slice(0,30)+' END='+t.slice(-30);}
+document.addEventListener('selectionchange',upd);
+</script>
+</body>
+</html>
