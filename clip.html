@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Clipboard Events</title>
+<style>#log{white-space:pre-wrap;font-family:monospace;font-size:12px}</style>
+</head>
+<body>
+<h1>Clipboard Events</h1>
+<p><input id="t1" type="text" value="CLIP-TEXT-1" size="30"></p>
+<p><textarea id="t2" rows="3" cols="30"></textarea></p>
+<div id="pad" style="border:1px solid #999;padding:12px">CLIP-PAD right-click here</div>
+<p><button id="mark" type="button">mark</button></p>
+<div id="vals"></div>
+<div id="log"></div>
+<script>
+var t0=Date.now(), logEl=document.getElementById('log'), valsEl=document.getElementById('vals');
+function L(s){logEl.textContent+=((Date.now()-t0)+' '+s+'\n');}
+function V(){valsEl.textContent='T1="'+document.getElementById('t1').value+'" T2="'+document.getElementById('t2').value+'"';}
+function mods(e){return (e.ctrlKey?'C':'')+(e.shiftKey?'S':'')+(e.altKey?'A':'')+(e.metaKey?'M':'');}
+function tid(e){return (e.target&&e.target.id)?e.target.id:e.target.tagName;}
+document.addEventListener('contextmenu',function(e){L('CONTEXTMENU ['+tid(e)+']');});
+document.addEventListener('keydown',function(e){L('KEYDOWN ['+tid(e)+'] key='+JSON.stringify(e.key)+' code='+e.code+' mods='+mods(e));});
+document.addEventListener('copy',function(e){L('COPY ['+tid(e)+']');});
+document.addEventListener('cut',function(e){L('CUT ['+tid(e)+']');});
+document.addEventListener('paste',function(e){var t='';try{t=e.clipboardData.getData('text/plain');}catch(_){}L('PASTE ['+tid(e)+'] text='+JSON.stringify(t));});
+['t1','t2'].forEach(function(x){var el=document.getElementById(x);
+el.addEventListener('beforeinput',function(e){L('BEFOREINPUT ['+x+'] type='+e.inputType+' data='+JSON.stringify(e.data));});
+el.addEventListener('input',function(e){L('INPUT ['+x+'] type='+e.inputType+' data='+JSON.stringify(e.data));V();});});
+document.getElementById('mark').addEventListener('click',function(){L('==== MARK ====');V();});
+L('ready');V();
+</script>
+</body>
+</html>
