@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>View Test</title>
+<style>
+#coverwrap{position:relative;width:320px;height:30px}
+#vcovered{position:absolute;left:0;top:0;width:300px}
+#coverlay{position:absolute;left:0;top:0;width:320px;height:30px;background:#888;color:#fff}
+</style></head>
+<body>
+<h1>View Test Page</h1>
+<p>Intro paragraph token VIEW-TEXT-1.</p>
+<p><a href="#x" id="vlink">VIEW-LINK-TEXT</a></p>
+<p><img id="vimg" alt="VIEW-ALT-TEXT" src="data:,"></p>
+<ul><li>VIEW-LIST-1</li><li>VIEW-LIST-2</li></ul>
+<table border="1"><tr><th>VIEW-TH</th><td>VIEW-TD</td></tr></table>
+<form>
+<p><label for="v1">Name field</label> <input id="v1" type="text" value="VIEW-VALUE-1"></p>
+<p><label><input id="v2" type="checkbox"> VIEW-CHECK-LABEL</label></p>
+<p><select id="v3"><option value="o1">VIEW-OPT-1</option><option value="o2">VIEW-OPT-2</option></select></p>
+<p><button type="button" id="v4">VIEW-BUTTON</button></p>
+</form>
+<div id="coverwrap"><input id="vcovered" type="text" value="VIEW-COVERED-VALUE" tabindex="-1"><div id="coverlay">covered</div></div>
+<div id="variadiv" tabindex="0" aria-label="VIEW-ARIA-DIV"></div>
+<div style="display:none">VIEW-HIDDEN-DNONE</div>
+<details id="vdet"><summary>VIEW-SUMMARY</summary><p>VIEW-DETAILS-BODY</p></details>
+<div id="vstatus">STATUS: not clicked</div>
+<p style="margin-top:1500px">Far away token VIEW-SEARCH-TOKEN</p>
+<script>
+document.getElementById('v4').addEventListener('click',function(){
+  document.getElementById('vstatus').textContent='STATUS: VIEW-CLICKED';
+  var p=document.createElement('p'); p.textContent='VIEW-AFTER-CLICK'; document.body.appendChild(p);
+});
+</script>
+</body></html>
