@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Long Text Test</title></head>
+<body>
+<h1>Long Text Test</h1>
+<div id="container"></div>
+<script>
+var c=document.getElementById('container');
+var chunk='abcdefghij'.repeat(100);
+for(var k=0;k<40;k++){
+  var m=document.createElement('p'); m.textContent='MARK-AT-'+(k*1000); c.appendChild(m);
+  var p=document.createElement('p'); p.textContent=chunk; c.appendChild(p);
+}
+var e=document.createElement('p'); e.textContent='MARK-END-40000'; c.appendChild(e);
+</script>
+</body></html>
