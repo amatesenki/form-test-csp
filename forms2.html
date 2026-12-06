@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Form Element Access Probes 2</title>
+<style>
+body{font-family:sans-serif;margin:20px}
+.pe{pointer-events:none}
+section{border:1px solid #ccc;padding:8px;margin:10px 0}
+#out{border:1px solid #999;padding:8px;font-family:monospace;font-size:13px;white-space:pre-wrap}
+#sliver{position:fixed;top:100px;right:0;width:2px;height:120px}
+#cornerbtn{position:fixed;right:-60px;bottom:-40px;width:100px;height:60px}
+#dot{width:2px;height:2px;padding:0}
+</style></head>
+<body>
+<h1>フォーム要素アクセス実験2</h1>
+<section><h2>P1 text input (pointer-events:none)</h2>
+<input id="p1" class="pe" type="text" size="30"></section>
+<section><h2>P2 textarea (pointer-events:none)</h2>
+<textarea id="p2" class="pe" rows="2" cols="30"></textarea></section>
+<section><h2>P3 checkbox (pointer-events:none)</h2>
+<input id="p3" class="pe" type="checkbox"> <label for="p3">P3 check</label></section>
+<section><h2>P4 select (pointer-events:none)</h2>
+<select id="p4" class="pe"><option value="a">A</option><option value="b">B</option><option value="c">C</option></select></section>
+<section><h2>P5 radio (pointer-events:none)</h2>
+<input id="p5a" class="pe" type="radio" name="p5" value="x"> X
+<input id="p5b" class="pe" type="radio" name="p5" value="y"> Y</section>
+<section><h2>P6 range (pointer-events:none)</h2>
+<input id="p6" class="pe" type="range" min="0" max="100" value="10"></section>
+<section><h2>P7 contenteditable (pointer-events:none)</h2>
+<div id="p7" class="pe" contenteditable="true" style="border:1px solid #888;min-height:24px"></div></section>
+<section><h2>P8 button (pointer-events:none)</h2>
+<button id="p8" class="pe" type="button">P8ボタン</button></section>
+<section><h2>S1 右端2pxスリバー button</h2>
+<button id="sliver" type="button">S</button></section>
+<section><h2>S2 右下・半分はみ出し button</h2>
+<button id="cornerbtn" type="button">CornerBtn</button></section>
+<section><h2>S3 2pxドット button</h2>
+<button id="dot" type="button">D</button></section>
+<h2>結果表示</h2>
+<div id="out">未操作</div>
+<script>
+var out = document.getElementById('out');
+var clicks = [];
+function show(){
+  var lines = [];
+  lines.push('P1 input: "' + document.getElementById('p1').value + '"');
+  lines.push('P2 textarea: "' + document.getElementById('p2').value + '"');
+  lines.push('P3 checkbox: ' + document.getElementById('p3').checked);
+  lines.push('P4 select: ' + document.getElementById('p4').value);
+  lines.push('P5 radio: a=' + document.getElementById('p5a').checked + ' b=' + document.getElementById('p5b').checked);
+  lines.push('P6 range: ' + document.getElementById('p6').value);
+  lines.push('P7 editable: "' + document.getElementById('p7').textContent + '"');
+  lines.push('clicks: ' + clicks.join(', '));
+  out.textContent = lines.join('\n');
+}
+document.addEventListener('input', show, true);
+document.addEventListener('change', show, true);
+document.addEventListener('click', function(e){ clicks.push(e.target.id || e.target.tagName); show(); }, true);
+show();
+</script>
+</body></html>
