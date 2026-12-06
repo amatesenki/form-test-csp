@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Read Scope</title>
+<style>
+.wrap{position:relative;width:300px;height:40px}
+.cover{position:absolute;inset:0;background:#888}
+.sronly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pseudo::before{content:"RD12-BEFORE"}
+.pseudo::after{content:"RD12-AFTER"}
+</style>
+</head>
+<body>
+<h1>Read Scope</h1>
+<div id="rd0">RD0-BASE</div>
+<div class="wrap"><div id="rd1">RD1-COVER</div><div class="cover"></div></div>
+<div class="wrap"><input id="rd1b" type="text" value="RD1B-COVERVAL"><div class="cover"></div></div>
+<div id="rd2" style="opacity:0">RD2-GHOST</div>
+<div id="rd3" style="pointer-events:none">RD3-NOPTR</div>
+<div id="rd4" style="position:absolute;left:-10000px;top:0">RD4-OFFSCREEN</div>
+<div id="rd4b" style="margin-top:3000px">RD4B-BELOWFOLD</div>
+<div id="rd5" style="visibility:hidden">RD5-INVIS</div>
+<div id="rd6" style="display:none">RD6-NONE</div>
+<div id="rd7" aria-hidden="true">RD7-ARIAHIDDEN</div>
+<div id="rd8" class="sronly">RD8-SRONLY</div>
+<div id="rd9" style="font-size:0">RD9-ZEROFONT</div>
+<div id="rd10" style="color:#ffffff;background:#ffffff">RD10-WHITEINK</div>
+<details id="rd11d"><summary>rd11 summary</summary><div id="rd11">RD11-DETAILS</div></details>
+<div id="rd12" class="pseudo">RD12-BODY</div>
+<button id="rd13" aria-label="RD13-LABEL">x</button>
+<input id="rd13b" type="text" placeholder="RD13-PLACEHOLDER">
+<div id="rd13c" title="RD13-TITLE">rd13c</div>
+<canvas id="rd14" width="240" height="40"></canvas>
+<template id="rd15t"><div>RD15-TEMPLATE</div></template>
+<div class="wrap"><textarea id="rd16">RD16-TAVAL</textarea><div class="cover"></div></div>
+<div class="wrap"><select id="rd17"><option>opt-a</option><option selected>RD17-SELECTED</option></select><div class="cover"></div></div>
+<div id="rd19" style="height:0;overflow:hidden">RD19-COLLAPSED</div>
+<div id="rd20"></div>
+<iframe id="rd21" srcdoc="<p>RD21-IFRAME</p>" width="200" height="50"></iframe>
+<script>
+var c=document.getElementById('rd14').getContext('2d');c.font='16px sans-serif';c.fillText('RD14-CANVAS',5,25);
+var sh=document.getElementById('rd20').attachShadow({mode:'open'});sh.innerHTML='<span>RD20-SHADOW</span>';
+</script>
+</body>
+</html>
