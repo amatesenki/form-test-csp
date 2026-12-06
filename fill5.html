@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Targeted Keys</title>
+<style>
+body{font-family:sans-serif;margin:20px}
+.slot{border:2px dashed #999;padding:10px;margin:12px 0;max-width:580px}
+.coverwrap{position:relative;margin:6px 0}
+.cover{position:absolute;left:0;top:0;background:#666;color:#fff;text-align:center}
+#vals{border:1px solid #06c;padding:8px;font-family:monospace;font-size:12px;white-space:pre-wrap}
+#log{border:1px solid #999;height:300px;overflow:auto;padding:8px;font-family:monospace;font-size:11px;white-space:pre-wrap}
+</style></head>
+<body>
+<h1>要素指定キー送信マトリクス（全部：覆い＋tabindex=-1＋ラベルなし）</h1>
+<button id="mark" type="button">区切りを追加</button>
+<div class="slot"><p>C1: checkbox</p><div class="coverwrap" style="width:80px;height:36px"><input id="c1" type="checkbox" tabindex="-1" style="position:absolute;left:10px;top:8px"><div class="cover" style="width:80px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>R1/R2: radio</p><div class="coverwrap" style="width:200px;height:36px"><input id="r1" type="radio" name="rg" value="r1" tabindex="-1" style="position:absolute;left:10px;top:8px"><input id="r2" type="radio" name="rg" value="r2" tabindex="-1" style="position:absolute;left:110px;top:8px"><div class="cover" style="width:200px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>S1: select</p><div class="coverwrap" style="width:240px;height:36px"><select id="s1" tabindex="-1" style="position:absolute;left:0;top:0;width:220px"><option value="opt1">第一</option><option value="opt2">第二</option><option value="opt3">第三</option></select><div class="cover" style="width:240px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>B1: button</p><div class="coverwrap" style="width:240px;height:36px"><button id="b1" type="button" tabindex="-1" style="position:absolute;left:0;top:0;width:220px;height:30px">ボタン</button><div class="cover" style="width:240px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>G1: range</p><div class="coverwrap" style="width:240px;height:36px"><input id="g1" type="range" min="0" max="100" value="50" tabindex="-1" style="position:absolute;left:0;top:0;width:220px"><div class="cover" style="width:240px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>DV1: ただの div</p><div class="coverwrap" style="width:240px;height:36px"><div id="dv1" tabindex="-1" style="position:absolute;left:0;top:0;width:220px;height:30px;border:1px solid #333"></div><div class="cover" style="width:240px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>D1: details（対照）</p><div class="coverwrap" style="width:460px;height:60px"><details id="d1" style="position:absolute;left:0;top:0;width:440px"><summary id="d1s" tabindex="-1">要約文</summary><p>中身のテキスト</p></details><div class="cover" style="width:460px;height:60px;line-height:60px">覆い</div></div></div>
+<h2>現在の値</h2>
+<div id="vals"></div>
+<h2>ログ</h2>
+<div id="log"></div>
+<script>
+var logEl = document.getElementById('log');
+var valsEl = document.getElementById('vals');
+var b1clicks = 0;
+var dvkeys = '';
+function line(s){ var d=document.createElement('div'); d.textContent = s; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; }
+function now(){ return Math.round(performance.now()); }
+function tid(e){ return (e.target && e.target.id) ? e.target.id : (e.target && e.target.tagName) || '?'; }
+function showVals(){ var r='none'; if(document.getElementById('r1').checked) r='r1'; if(document.getElementById('r2').checked) r='r2'; valsEl.textContent = 'C1 checked=' + document.getElementById('c1').checked + ' R=' + r + ' S1=' + document.getElementById('s1').value + ' B1 clicks=' + b1clicks + ' G1 range=' + document.getElementById('g1').value + ' DV1 keys=' + JSON.stringify(dvkeys) + ' D1 open=' + document.getElementById('d1').open; }
+document.getElementById('mark').addEventListener('click', function(){ line('==== MARK ===='); });
+document.getElementById('b1').addEventListener('click', function(){ b1clicks++; showVals(); });
+document.getElementById('dv1').addEventListener('keydown', function(e){ dvkeys += e.key; showVals(); });
+document.addEventListener('keydown', function(e){ line(now() + ' KEYDOWN [' + tid(e) + '] key=' + JSON.stringify(e.key) + ' code=' + e.code); showVals(); }, true);
+document.addEventListener('input', function(e){ line(now() + ' INPUT [' + tid(e) + '] type=' + e.inputType + ' data=' + JSON.stringify(e.data)); showVals(); }, true);
+document.addEventListener('click', function(e){ line(now() + ' CLICK [' + tid(e) + ']'); showVals(); }, true);
+document.addEventListener('change', function(e){ line(now() + ' CHANGE [' + tid(e) + ']'); showVals(); }, true);
+document.addEventListener('focus', function(e){ line(now() + ' FOCUS [' + tid(e) + ']'); }, true);
+document.addEventListener('blur', function(e){ line(now() + ' BLUR [' + tid(e) + ']'); }, true);
+document.getElementById('d1').addEventListener('toggle', function(){ line(now() + ' TOGGLE [d1] open=' + document.getElementById('d1').open); showVals(); });
+showVals();
+line('準備OK');
+</script>
+</body></html>
