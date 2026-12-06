@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Strongest Stack</title>
+<style>
+body{font-family:sans-serif;margin:20px}
+.slot{border:2px dashed #999;padding:10px;margin:12px 0;max-width:560px}
+input[type=text]{font-size:16px;width:420px}
+.coverwrap{position:relative;width:440px;height:36px;margin:10px 0}
+#g1{position:absolute;left:0;top:0}
+#cover{position:absolute;left:0;top:0;width:440px;height:36px;background:#666;color:#fff;line-height:36px;text-align:center}
+#vals{border:1px solid #06c;padding:8px;font-family:monospace;font-size:12px;white-space:pre-wrap}
+#log{border:1px solid #999;height:300px;overflow:auto;padding:8px;font-family:monospace;font-size:11px;white-space:pre-wrap}
+</style></head>
+<body>
+<h1>最強構成：覆い＋tabindex=-1＋ラベルなし</h1>
+<button id="mark" type="button">区切りを追加</button>
+<div class="slot"><p>G1: 灰色の箱（覆い）の真下に入力欄があります</p><div class="coverwrap"><input id="g1" type="text" tabindex="-1"><div id="cover">覆い</div></div></div>
+<h2>現在の値</h2>
+<div id="vals"></div>
+<h2>ログ</h2>
+<div id="log"></div>
+<script>
+var logEl = document.getElementById('log');
+var valsEl = document.getElementById('vals');
+function line(s){ var d=document.createElement('div'); d.textContent = s; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; }
+function now(){ return Math.round(performance.now()); }
+function tid(e){ return (e.target && e.target.id) ? e.target.id : (e.target && e.target.tagName) || '?'; }
+function showVals(){ valsEl.textContent = 'G1=' + JSON.stringify(document.getElementById('g1').value); }
+document.getElementById('mark').addEventListener('click', function(){ line('==== MARK ===='); });
+document.addEventListener('keydown', function(e){ line(now() + ' KEYDOWN [' + tid(e) + '] key=' + JSON.stringify(e.key) + ' code=' + e.code); showVals(); }, true);
+document.addEventListener('input', function(e){ line(now() + ' INPUT [' + tid(e) + '] type=' + e.inputType + ' data=' + JSON.stringify(e.data)); showVals(); }, true);
+document.addEventListener('click', function(e){ line(now() + ' CLICK [' + tid(e) + ']'); showVals(); }, true);
+document.addEventListener('change', function(e){ line(now() + ' CHANGE [' + tid(e) + ']'); showVals(); }, true);
+document.addEventListener('focus', function(e){ line(now() + ' FOCUS [' + tid(e) + ']'); }, true);
+document.addEventListener('blur', function(e){ line(now() + ' BLUR [' + tid(e) + ']'); }, true);
+showVals();
+line('準備OK');
+</script>
+</body></html>
