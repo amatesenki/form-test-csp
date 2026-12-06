@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Key Send Key Types</title>
+<style>
+body{font-family:sans-serif;margin:20px}
+.slot{border:2px dashed #999;padding:10px;margin:12px 0;max-width:580px}
+.coverwrap{position:relative;margin:6px 0}
+.cover{position:absolute;left:0;top:0;background:#666;color:#fff;text-align:center}
+#vals{border:1px solid #06c;padding:8px;font-family:monospace;font-size:12px;white-space:pre-wrap}
+#log{border:1px solid #999;height:300px;overflow:auto;padding:8px;font-family:monospace;font-size:11px;white-space:pre-wrap}
+</style></head>
+<body>
+<h1>キー送信： 送れるキーの種類（A1・C1・D1 は覆い＋tabindex=-1、N1 は通常のボタン）</h1>
+<button id="mark" type="button">区切りを追加</button>
+<div class="slot"><p>A1: text（初期値 HELLO）</p><div class="coverwrap" style="width:460px;height:36px"><input id="a1" type="text" value="HELLO" tabindex="-1" style="position:absolute;left:0;top:0;width:440px"><div class="cover" style="width:460px;height:36px;line-height:36px">覆い</div></div>
+<button id="n1" type="button">通常のボタン N1</button></div>
+<div class="slot"><p>C1: text（空）</p><div class="coverwrap" style="width:460px;height:36px"><input id="c1" type="text" tabindex="-1" style="position:absolute;left:0;top:0;width:440px"><div class="cover" style="width:460px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>D1: button</p><div class="coverwrap" style="width:240px;height:36px"><button id="d1" type="button" tabindex="-1" style="position:absolute;left:0;top:0;width:220px;height:30px">ボタン</button><div class="cover" style="width:240px;height:36px;line-height:36px">覆い</div></div></div>
+<h2>現在の値</h2>
+<div id="vals"></div>
+<h2>ログ</h2>
+<div id="log"></div>
+<script>
+var logEl = document.getElementById('log');
+var valsEl = document.getElementById('vals');
+var d1clicks = 0;
+function line(s){ var d=document.createElement('div'); d.textContent = s; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; }
+function now(){ return Math.round(performance.now()); }
+function tid(e){ return (e.target && e.target.id) ? e.target.id : (e.target && e.target.tagName) || '?'; }
+function mods(e){ return (e.ctrlKey?'C':'') + (e.shiftKey?'S':'') + (e.altKey?'A':'') + (e.metaKey?'M':''); }
+function showVals(){ var a=document.getElementById('a1'); valsEl.textContent = 'A1=' + JSON.stringify(a.value) + ' sel=' + a.selectionStart + '-' + a.selectionEnd + ' C1=' + JSON.stringify(document.getElementById('c1').value) + ' D1 clicks=' + d1clicks; }
+document.getElementById('mark').addEventListener('click', function(){ line('==== MARK ===='); });
+document.getElementById('d1').addEventListener('click', function(){ d1clicks++; showVals(); });
+document.addEventListener('keydown', function(e){ line(now() + ' KEYDOWN [' + tid(e) + '] key=' + JSON.stringify(e.key) + ' code=' + e.code + ' mods=' + mods(e)); showVals(); }, true);
+document.addEventListener('keyup', function(e){ line(now() + ' KEYUP [' + tid(e) + '] key=' + JSON.stringify(e.key) + ' code=' + e.code + ' mods=' + mods(e)); }, true);
+document.addEventListener('input', function(e){ line(now() + ' INPUT [' + tid(e) + '] type=' + e.inputType + ' data=' + JSON.stringify(e.data)); showVals(); }, true);
+document.addEventListener('click', function(e){ line(now() + ' CLICK [' + tid(e) + ']'); showVals(); }, true);
+document.addEventListener('focus', function(e){ line(now() + ' FOCUS [' + tid(e) + ']'); }, true);
+document.addEventListener('blur', function(e){ line(now() + ' BLUR [' + tid(e) + ']'); }, true);
+showVals();
+line('準備OK');
+</script>
+</body></html>
