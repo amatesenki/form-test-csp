@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Key Send Deep Dive</title>
+<style>
+body{font-family:sans-serif;margin:20px}
+.slot{border:2px dashed #999;padding:10px;margin:12px 0;max-width:580px}
+.coverwrap{position:relative;margin:6px 0}
+.cover{position:absolute;left:0;top:0;background:#666;color:#fff;text-align:center}
+#vals{border:1px solid #06c;padding:8px;font-family:monospace;font-size:12px;white-space:pre-wrap}
+#log{border:1px solid #999;height:300px;overflow:auto;padding:8px;font-family:monospace;font-size:11px;white-space:pre-wrap}
+</style></head>
+<body>
+<h1>キー送信の深掘り（全部：覆い＋tabindex=-1＋ラベルなし）</h1>
+<button id="mark" type="button">区切りを追加</button>
+<div class="slot"><p>B1: button（押下時間の測定）</p><div class="coverwrap" style="width:240px;height:36px"><button id="b1" type="button" tabindex="-1" style="position:absolute;left:0;top:0;width:220px;height:30px">ボタン</button><div class="cover" style="width:240px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>P1: text（連打の間隔測定）</p><div class="coverwrap" style="width:460px;height:36px"><input id="p1" type="text" tabindex="-1" style="position:absolute;left:0;top:0;width:440px"><div class="cover" style="width:460px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>C1: checkbox（Enter と Space の違い）</p><div class="coverwrap" style="width:80px;height:36px"><input id="c1" type="checkbox" tabindex="-1" style="position:absolute;left:10px;top:8px"><div class="cover" style="width:80px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>DT1: date</p><div class="coverwrap" style="width:300px;height:36px"><input id="dt1" type="date" tabindex="-1" style="position:absolute;left:0;top:0;width:280px"><div class="cover" style="width:300px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>S1: select（タイプアヘッド）</p><div class="coverwrap" style="width:240px;height:36px"><select id="s1" tabindex="-1" style="position:absolute;left:0;top:0;width:220px"><option value="apple">apple</option><option value="banana">banana</option><option value="cherry">cherry</option></select><div class="cover" style="width:240px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>G1: range（PageUp/Home/End）</p><div class="coverwrap" style="width:240px;height:36px"><input id="g1" type="range" min="0" max="100" value="50" tabindex="-1" style="position:absolute;left:0;top:0;width:220px"><div class="cover" style="width:240px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>X1: disabled button / X2: disabled checkbox</p><div class="coverwrap" style="width:300px;height:36px"><button id="x1" type="button" disabled tabindex="-1" style="position:absolute;left:0;top:0;width:120px;height:30px">無効</button><input id="x2" type="checkbox" disabled tabindex="-1" style="position:absolute;left:160px;top:8px"><div class="cover" style="width:300px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>D1: details（閉じた中身のボタン IN1）</p><div class="coverwrap" style="width:460px;height:60px"><details id="d1" style="position:absolute;left:0;top:0;width:440px"><summary id="d1s" tabindex="-1">要約文</summary><button id="in1" type="button" tabindex="-1">中身のボタン</button></details><div class="cover" style="width:460px;height:60px;line-height:60px">覆い</div></div></div>
+<h2>現在の値</h2>
+<div id="vals"></div>
+<h2>ログ</h2>
+<div id="log"></div>
+<script>
+var logEl = document.getElementById('log');
+var valsEl = document.getElementById('vals');
+var b1clicks = 0;
+var in1clicks = 0;
+function line(s){ var d=document.createElement('div'); d.textContent = s; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; }
+function now(){ return Math.round(performance.now()); }
+function tid(e){ return (e.target && e.target.id) ? e.target.id : (e.target && e.target.tagName) || '?'; }
+function showVals(){ valsEl.textContent = 'B1 clicks=' + b1clicks + ' P1=' + JSON.stringify(document.getElementById('p1').value) + ' C1 checked=' + document.getElementById('c1').checked + ' DT1=' + JSON.stringify(document.getElementById('dt1').value) + ' S1=' + document.getElementById('s1').value + ' G1 range=' + document.getElementById('g1').value + ' X2 checked=' + document.getElementById('x2').checked + ' D1 open=' + document.getElementById('d1').open + ' IN1 clicks=' + in1clicks; }
+document.getElementById('mark').addEventListener('click', function(){ line('==== MARK ===='); });
+document.getElementById('b1').addEventListener('click', function(){ b1clicks++; showVals(); });
+document.getElementById('in1').addEventListener('click', function(){ in1clicks++; showVals(); });
+document.addEventListener('keydown', function(e){ line(now() + ' KEYDOWN [' + tid(e) + '] key=' + JSON.stringify(e.key) + ' code=' + e.code); showVals(); }, true);
+document.addEventListener('keyup', function(e){ line(now() + ' KEYUP [' + tid(e) + '] key=' + JSON.stringify(e.key) + ' code=' + e.code); }, true);
+document.addEventListener('input', function(e){ line(now() + ' INPUT [' + tid(e) + '] type=' + e.inputType + ' data=' + JSON.stringify(e.data)); showVals(); }, true);
+document.addEventListener('click', function(e){ line(now() + ' CLICK [' + tid(e) + ']'); showVals(); }, true);
+document.addEventListener('change', function(e){ line(now() + ' CHANGE [' + tid(e) + ']'); showVals(); }, true);
+document.addEventListener('focus', function(e){ line(now() + ' FOCUS [' + tid(e) + ']'); }, true);
+document.addEventListener('blur', function(e){ line(now() + ' BLUR [' + tid(e) + ']'); }, true);
+document.getElementById('d1').addEventListener('toggle', function(){ line(now() + ' TOGGLE [d1] open=' + document.getElementById('d1').open); showVals(); });
+showVals();
+line('準備OK');
+</script>
+</body></html>
