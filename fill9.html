@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Model Membership and Chords</title>
+<style>
+body{font-family:sans-serif;margin:20px}
+.slot{border:2px dashed #999;padding:10px;margin:12px 0;max-width:580px}
+.coverwrap{position:relative;margin:6px 0}
+.cover{position:absolute;left:0;top:0;background:#666;color:#fff;text-align:center}
+#vals{border:1px solid #06c;padding:8px;font-family:monospace;font-size:12px;white-space:pre-wrap}
+#log{border:1px solid #999;height:300px;overflow:auto;padding:8px;font-family:monospace;font-size:11px;white-space:pre-wrap}
+</style></head>
+<body>
+<h1>モデルの範囲・chord・再配置欄（A の div 群と C1・R1 は覆い＋tabindex=-1）</h1>
+<button id="mark" type="button">区切りを追加</button>
+<div class="slot"><p>A: div のモデル搭載テスト</p>
+<div class="coverwrap" style="width:240px;height:36px"><div id="dv2" role="button" aria-label="dv2" tabindex="-1" style="position:absolute;left:0;top:0;width:220px;height:30px;background:#ddd">dv2</div><div class="cover" style="width:240px;height:36px;line-height:36px">覆い</div></div>
+<div class="coverwrap" style="width:240px;height:36px"><div id="dv3" role="textbox" aria-label="dv3" tabindex="-1" style="position:absolute;left:0;top:0;width:220px;height:30px;background:#ddd">dv3</div><div class="cover" style="width:240px;height:36px;line-height:36px">覆い</div></div>
+<div class="coverwrap" style="width:240px;height:36px"><div id="dv4" aria-label="dv4" tabindex="-1" style="position:absolute;left:0;top:0;width:220px;height:30px;background:#ddd">dv4</div><div class="cover" style="width:240px;height:36px;line-height:36px">覆い</div></div>
+<div class="coverwrap" style="width:240px;height:36px"><div id="dv5" tabindex="0" style="position:absolute;left:0;top:0;width:220px;height:30px;background:#ddd">dv5</div><div class="cover" style="width:240px;height:36px;line-height:36px">覆い</div></div>
+</div>
+<div class="slot"><p>B: 通常要素（Tab 往復テスト）</p>
+<input id="t0" type="text">
+<button id="b1" type="button">B1</button>
+<button id="b2" type="button">B2</button>
+</div>
+<div class="slot"><p>C1: text（Alt／Meta chord）</p><div class="coverwrap" style="width:460px;height:36px"><input id="c1" type="text" tabindex="-1" style="position:absolute;left:0;top:0;width:440px"><div class="cover" style="width:460px;height:36px;line-height:36px">覆い</div></div></div>
+<div class="slot"><p>R1: text（入力のたびに移動＋blur する欄）</p><div class="coverwrap" style="width:460px;height:36px"><input id="r1" type="text" tabindex="-1" style="position:absolute;left:0;top:0;width:440px"><div class="cover" style="width:460px;height:36px;line-height:36px">覆い</div></div></div>
+<h2>現在の値</h2>
+<div id="vals"></div>
+<h2>ログ</h2>
+<div id="log"></div>
+<script>
+var logEl = document.getElementById('log');
+var valsEl = document.getElementById('vals');
+var counts = { dv2:0, dv3:0, dv4:0, dv5:0 };
+var r1moved = false;
+function line(s){ var d=document.createElement('div'); d.textContent = s; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; }
+function now(){ return Math.round(performance.now()); }
+function tid(e){ return (e.target && e.target.id) ? e.target.id : (e.target && e.target.tagName) || '?'; }
+function mods(e){ return (e.ctrlKey?'C':'') + (e.shiftKey?'S':'') + (e.altKey?'A':'') + (e.metaKey?'M':''); }
+function showVals(){ var ae = document.activeElement; valsEl.textContent = 'ACTIVE=' + (ae ? (ae.id || ae.tagName) : '?') + ' DV=' + JSON.stringify(counts) + ' C1=' + JSON.stringify(document.getElementById('c1').value) + ' R1=' + JSON.stringify(document.getElementById('r1').value); }
+document.getElementById('mark').addEventListener('click', function(){ line('==== MARK ===='); });
+document.getElementById('r1').addEventListener('input', function(){
+  var r = document.getElementById('r1');
+  r1moved = !r1moved;
+  r.style.left = r1moved ? '40px' : '0px';
+  r.blur();
+  line(now() + ' R1-RELOCATE+BLUR');
+});
+document.addEventListener('keydown', function(e){ var t = tid(e); if (counts.hasOwnProperty(t)) { counts[t]++; } line(now() + ' KEYDOWN [' + t + '] key=' + JSON.stringify(e.key) + ' code=' + e.code + ' mods=' + mods(e)); showVals(); }, true);
+document.addEventListener('keyup', function(e){ line(now() + ' KEYUP [' + tid(e) + '] key=' + JSON.stringify(e.key) + ' code=' + e.code + ' mods=' + mods(e)); }, true);
+document.addEventListener('input', function(e){ line(now() + ' INPUT [' + tid(e) + '] type=' + e.inputType + ' data=' + JSON.stringify(e.data)); showVals(); }, true);
+document.addEventListener('click', function(e){ line(now() + ' CLICK [' + tid(e) + ']'); showVals(); }, true);
+document.addEventListener('focus', function(e){ line(now() + ' FOCUS [' + tid(e) + ']'); showVals(); }, true);
+document.addEventListener('blur', function(e){ line(now() + ' BLUR [' + tid(e) + ']'); }, true);
+showVals();
+line('準備OK');
+</script>
+</body></html>
